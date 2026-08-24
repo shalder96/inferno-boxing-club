@@ -3,7 +3,7 @@ import TrainersPhilosophy from "../components/trainers/TrainersPhilosophy";
 import TrainerApproach from "../components/trainers/TrainersApproach";
 import TrainersProfiles from "../components/trainers/TrainersProfiles";
 import TrainersCTA from "../components/trainers/TrainersCTA";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function Trainers() {
   return (

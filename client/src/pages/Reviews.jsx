@@ -2,7 +2,7 @@ import ReviewsCTA from "../components/reviews/ReviewsCTA";
 import ReviewsHero from "../components/reviews/ReviewsHero";
 import ReviewsHighlights from "../components/reviews/ReviewsHighlights";
 import ReviewsList from "../components/reviews/ReviewsList";
-import SEO from "../components/common/Seo"
+import SEO from "../components/common/SEO"
 
 export default function Reviews() {
   return (

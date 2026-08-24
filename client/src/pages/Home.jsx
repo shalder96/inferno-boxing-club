@@ -13,7 +13,7 @@ import FAQPreview from "../components/home/FAQPreview";
 import FinalCta from "../components/home/FinalCta";
 
 import { siteConfig } from "../config/siteConfig";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function Home() {
   const structuredData = {

@@ -2,7 +2,7 @@ import GalleryCTA from "../components/gallery/GalleryCTA";
 import GalleryGrid from "../components/gallery/GalleryGrid";
 import GalleryHero from "../components/gallery/GalleryHero";
 import GalleryMoments from "../components/gallery/GalleryMoments";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function Gallery() {
   return (

@@ -6,7 +6,7 @@ import ClassesSchedule from "../components/classes/ClassesSchedule";
 import ClassesExpect from "../components/classes/ClassesExpect";
 import ClassesFAQ from "../components/classes/ClassesFAQ";
 import ClassesCTA from "../components/classes/ClassesCTA";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function Classes() {
   return (

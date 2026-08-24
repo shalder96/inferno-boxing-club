@@ -2,7 +2,7 @@ import ContactCTA from "../components/contact/ContactCTA";
 import ContactForm from "../components/contact/ContactForm";
 import ContactHero from "../components/contact/ContactHero";
 import ContactLocation from "../components/contact/ContactLocation";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function Contact() {
   return (

@@ -5,7 +5,7 @@ import AboutLevels from "../components/about/AboutLevels";
 import AboutCommunity from "../components/about/AboutCommunity";
 import AboutExperience from "../components/about/AboutExperience";
 import AboutCTA from "../components/about/AboutCTA";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function About() {
   return (

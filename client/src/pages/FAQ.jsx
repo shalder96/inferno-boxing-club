@@ -1,7 +1,7 @@
 import FAQCTA from "../components/faq/FAQCTA";
 import FAQHero from "../components/faq/FAQHero";
 import FAQList from "../components/faq/FAQList";
-import SEO from "../components/common/Seo";
+import SEO from "../components/common/SEO";
 
 export default function FAQ() {
   return (
