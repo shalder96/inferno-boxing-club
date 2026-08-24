@@ -1,0 +1,8 @@
+export function notFound(req, res) {
+  res.status(404).json({ success: false, message: "API route not found." });
+}
+
+export function errorHandler(err, req, res, next) {
+  console.error(err);
+  res.status(500).json({ success: false, message: "Internal server error." });
+}
