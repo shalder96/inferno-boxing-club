@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { submitEnquiry } from "../../services/enquiryService";
+import { buildEnquiryWhatsAppUrl } from "../../utils/whatsapp";
 import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
-
-import { siteConfig } from "../../config/siteConfig";
 
 const initialForm = {
   name: "",
@@ -10,6 +10,7 @@ const initialForm = {
   experience: "",
   interest: "",
   message: "",
+  company: "",
 };
 
 const experienceOptions = [
@@ -29,6 +30,9 @@ const interestOptions = [
 export default function ContactForm() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [status, setStatus] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -39,45 +43,82 @@ export default function ContactForm() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    /*
-     * There is currently no backend endpoint for contact enquiries.
-     *
-     * For now, create a WhatsApp message from the submitted form.
-     * Later we can replace this with:
-     *
-     * POST /api/contact
-     *
-     * without changing the UI.
-     */
+    setSubmitted(false);
+    setStatus("");
 
-    const message = [
-      "Hi Inferno Boxing Club, I'd like to enquire about training.",
-      "",
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      form.email ? `Email: ${form.email}` : "",
-      form.experience ? `Experience: ${form.experience}` : "",
-      form.interest ? `Interested In: ${form.interest}` : "",
-      form.message ? `Message: ${form.message}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
+    // Honeypot protection.
+    if (form.company) {
+      return;
+    }
 
-    const whatsappHref = `https://wa.me/${
-      siteConfig.whatsappNumber
-    }?text=${encodeURIComponent(message)}`;
+    const cleanPhone = String(form.phone || "")
+      .replace(/\D/g, "")
+      .slice(-10);
 
-    window.open(whatsappHref, "_blank", "noopener,noreferrer");
+    // Frontend validation.
+    if (!form.name.trim()) {
+      setStatus("Please enter your name.");
+      return;
+    }
 
-    setSubmitted(true);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setStatus("Please enter a valid 10-digit Indian phone number.");
+      return;
+    }
+
+    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      setStatus("Please enter a valid email address.");
+      return;
+    }
+
+    const enquiry = {
+      ...form,
+      phone: cleanPhone,
+    };
+
+    const whatsappEnquiry = {
+      ...form,
+      phone: cleanPhone,
+    };
+
+    try {
+      setSubmitting(true);
+
+      // 1. Save enquiry through the backend API.
+      await submitEnquiry(enquiry);
+
+      // 2. Generate WhatsApp URL only after
+      //    successful database persistence.
+      const whatsappUrl = buildEnquiryWhatsAppUrl(whatsappEnquiry);
+
+      setWhatsappUrl(whatsappUrl);
+
+      setSubmitted(true);
+
+      setStatus("Your enquiry has been received successfully.");
+
+      // Reset the form after successful submission.
+      setForm(initialForm);
+    } catch (error) {
+      console.error("Enquiry submission failed:", error);
+
+      setStatus(
+        error?.message ||
+          "Unable to submit your enquiry right now. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
     setForm(initialForm);
     setSubmitted(false);
+    setWhatsappUrl("");
+    setStatus("");
   };
 
   return (
@@ -266,6 +307,20 @@ export default function ContactForm() {
                   Your enquiry has been prepared for WhatsApp. Send the message
                   there to continue the conversation with Inferno.
                 </p>
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className=" mt-7 inline-flex min-h-[54px] items-center justify-center gap-3 bg-[#ff3b24] px-7 text-[10px] font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 hover:bg-[#ff4932] hover:shadow-[0_0_30px_rgba(255,59,36,0.14)]"
+                  >
+                    <MessageCircle size={17} strokeWidth={1.8} />
+
+                    <span>Continue On WhatsApp</span>
+
+                    <ArrowRight size={16} strokeWidth={1.8} />
+                  </a>
+                )}
 
                 <button
                   type="button"
@@ -596,9 +651,18 @@ export default function ContactForm() {
                 </div>
 
                 {/* Submit */}
+                {status && (
+                  <p
+                    className=" text-[10px] leading-5 text-[#ff3b24]"
+                    role="alert"
+                  >
+                    {status}
+                  </p>
+                )}
 
                 <button
                   type="submit"
+                  disabled={submitting}
                   className="
                     group
                     inline-flex
@@ -625,7 +689,9 @@ export default function ContactForm() {
                 >
                   <MessageCircle size={17} strokeWidth={1.8} />
 
-                  <span>Continue On WhatsApp</span>
+                  <span>
+                    {submitting ? "Sending..." : "Continue On WhatsApp"}
+                  </span>
 
                   <ArrowRight
                     size={16}
