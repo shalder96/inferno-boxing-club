@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const enquirySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
-    phone: { type: String, required: true, match: /^[6-9]\d{9}$/ },
+    phone: { type: String, required: true, trim: true, match: /^[6-9]\d{9}$/ },
     email: { type: String, trim: true, lowercase: true, maxlength: 160 },
     experience: {
       type: String,
@@ -19,7 +19,11 @@ const enquirySchema = new mongoose.Schema(
       default: "new",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
+enquirySchema.index({
+  status: 1,
+  createdAt: -1,
+});
 
 export default mongoose.model("Enquiry", enquirySchema);

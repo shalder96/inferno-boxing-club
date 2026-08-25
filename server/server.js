@@ -17,7 +17,7 @@ app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
     methods: ["GET", "POST"],
-  })
+  }),
 );
 app.use(express.json({ limit: "50kb" }));
 
@@ -37,6 +37,6 @@ app.use("/api/enquiries", enquiryLimiter, enquiryRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Inferno Boxing API running on http://localhost:${PORT}`);
 });
